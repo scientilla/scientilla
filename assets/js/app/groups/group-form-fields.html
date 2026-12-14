@@ -2,17 +2,20 @@
 <ng-container ng-if="vm.isFieldVisible('shortDescription')">
     <label for="shortDescription">
         Short description
-        <span class="max-length">({{ vm.remaining(vm.profile.shortDescription.value, 1100) }} characters remaining)</span>
+        <span class="max-length" ng-if="vm.canEditProfileText()">({{ vm.remaining(vm.profile.shortDescription.value, 1100) }} characters remaining)</span>
     </label>
     <ul class="enable-listing">
         <li>
             <scientilla-privacy-selector
+                ng-if="vm.canEditProfileText()"
                 context-string="shortDescription"
                 profile="vm.profile"
                 errors="vm.profile.shortDescription.errors.privacy"
                 model="vm.profile.shortDescription.privacy"
                 disabled="vm.disabled"
             ></scientilla-privacy-selector>
+            <span ng-if="!vm.canEditProfileText() && vm.profile.shortDescription.privacy"
+                  ng-bind-html="vm.getPrivacyDropdownText(vm.profile.shortDescription.privacy)"></span>
         </li>
         <li>
             <div
@@ -29,6 +32,7 @@
                         'is-invalid': vm.profile.shortDescription.errors.value
                     }"
                     ng-disabled="vm.disabled"
+                    ng-readonly="!vm.canEditProfileText()"
                 ></textarea>
                 <scientilla-field-errors
                     errors="vm.profile.shortDescription.errors.value"></scientilla-field-errors>
@@ -40,17 +44,20 @@
 <ng-container ng-if="vm.isFieldVisible('achievements')">
     <label for="achievements">
         Achievements
-        <span class="max-length">({{ vm.remaining(vm.profile.achievements.value, 700) }} characters remaining)</span>
+        <span class="max-length" ng-if="vm.canEditProfileText()">({{ vm.remaining(vm.profile.achievements.value, 700) }} characters remaining)</span>
     </label>
     <ul class="enable-listing">
         <li>
             <scientilla-privacy-selector
+                ng-if="vm.canEditProfileText()"
                 context-string="achievements"
                 profile="vm.profile"
                 errors="vm.profile.achievements.errors.privacy"
                 model="vm.profile.achievements.privacy"
                 disabled="vm.disabled"
             ></scientilla-privacy-selector>
+            <span ng-if="!vm.canEditProfileText() && vm.profile.achievements.privacy"
+                  ng-bind-html="vm.getPrivacyDropdownText(vm.profile.achievements.privacy)"></span>
         </li>
         <li>
             <div
@@ -67,6 +74,7 @@
                         'is-invalid': vm.profile.achievements.errors.value
                     }"
                     ng-disabled="vm.disabled"
+                    ng-readonly="!vm.canEditProfileText()"
                 ></textarea>
                 <scientilla-field-errors
                     errors="vm.profile.achievements.errors.value"></scientilla-field-errors>

@@ -20,7 +20,8 @@
         'EventsService',
         'CustomizeService',
         'ResearchEntitiesService',
-        'projectListSections'
+        'projectListSections',
+        'Settings'
     ];
 
     function controller(
@@ -30,7 +31,8 @@
         EventsService,
         CustomizeService,
         ResearchEntitiesService,
-        projectListSections
+        projectListSections,
+        Settings
     ) {
 
         const vm = this;
@@ -42,6 +44,7 @@
         vm.isFavoriteToShow = isFavoriteToShow;
         vm.changePrivacy = changePrivacy;
         vm.changeFavorite = changeFavorite;
+        vm.canEditFavorite = canEditFavorite;
         vm.showIITLogo = showIITLogo;
         vm.projectTypeCompetitive = projectTypeCompetitive;
         vm.projectTypeIndustrial = projectTypeIndustrial;
@@ -59,6 +62,10 @@
         /* jshint ignore:start */
         vm.$onInit = async function () {
             researchEntity = await context.getResearchEntity();
+
+            if (vm.showFavorite && researchEntity.type === 'group') {
+                Settings.getSettings().catch(angular.noop);
+            }
 
             if (vm.project.type.key === projectTypeIndustrial) {
                 switch (true) {
@@ -119,12 +126,19 @@
         }
 
         function changeFavorite() {
+            if (!canEditFavorite())
+                return;
+
             const verify = getVerify();
             if (!verify.public)
                 return ModalService.alert('Favorite error', 'A favorite project should be first set to public.');
 
             verify.favorite = !verify.favorite;
             return ResearchEntitiesService.setVerifyFavorite(researchEntity, vm.project, verify);
+        }
+
+        function canEditFavorite() {
+            return researchEntity && (researchEntity.type !== 'group' || Settings.isGroupFavoriteEditingEnabled());
         }
 
         function isPrivacyToShow() {

@@ -20,7 +20,8 @@
         'DateService',
         'patentListSections',
         'ResearchEntitiesService',
-        'CustomizeService'
+        'CustomizeService',
+        'Settings'
     ];
 
     function controller(
@@ -29,7 +30,8 @@
         DateService,
         patentListSections,
         ResearchEntitiesService,
-        CustomizeService
+        CustomizeService,
+        Settings
     ) {
 
         const vm = this;
@@ -44,6 +46,7 @@
         vm.isFavoriteToShow = isFavoriteToShow;
         vm.changePrivacy = changePrivacy;
         vm.changeFavorite = changeFavorite;
+        vm.canEditFavorite = canEditFavorite;
         vm.hasMainGroupAffiliation = hasMainGroupAffiliation;
 
         vm.collapsed = true;
@@ -58,6 +61,10 @@
 
         /* jshint ignore:start */
         vm.$onInit = async function () {
+            if (vm.showFavorite && vm.researchEntity && vm.researchEntity.type === 'group') {
+                Settings.getSettings().catch(angular.noop);
+            }
+
             vm.customizations = await CustomizeService.getCustomizations();
         };
         /* jshint ignore:end */
@@ -94,12 +101,19 @@
         }
 
         function changeFavorite() {
+            if (!canEditFavorite())
+                return;
+
             const verify = getVerify();
             if (!verify.public)
                 return ModalService.alert('Favorite error', 'A private patent cannot be set to favorite.');
 
             verify.favorite = !verify.favorite;
             return ResearchEntitiesService.setVerifyFavorite(vm.researchEntity, vm.patent, verify);
+        }
+
+        function canEditFavorite() {
+            return vm.researchEntity && (vm.researchEntity.type !== 'group' || Settings.isGroupFavoriteEditingEnabled());
         }
 
         function isPrivacyToShow() {
@@ -123,6 +137,9 @@
         }
 
         function getVerify() {
+            if (!vm.researchEntity)
+                return;
+
             return vm.patent.verified.find(v => v.researchEntity === vm.researchEntity.id);
         }
     }

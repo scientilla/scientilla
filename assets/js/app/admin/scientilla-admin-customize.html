@@ -1,6 +1,28 @@
 <scientilla-backend-layout>
     <div class="admin admin-customize">
         <h1>Customize</h1>
+        <div class="card mb-4">
+            <div class="card-body">
+                <h2>Group editing</h2>
+                <form ng-submit="vm.saveGroupEditing()">
+                    <fieldset ng-disabled="!vm.groupEditing || vm.groupEditingSaving">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" role="switch"
+                                   id="group-favorite-editing" ng-model="vm.groupEditing.groupFavoriteEditingEnabled">
+                            <label class="form-check-label" for="group-favorite-editing">Allow editing group favorites</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" role="switch"
+                                   id="group-profile-text-editing" ng-model="vm.groupEditing.groupProfileTextEditingEnabled">
+                            <label class="form-check-label" for="group-profile-text-editing">Allow editing group short description and achievements</label>
+                        </div>
+                        <button class="btn btn-primary mt-3" type="submit">Save group editing settings</button>
+                    </fieldset>
+                    <p class="mt-2 mb-0" role="status" ng-if="vm.groupEditingStatus">{{ vm.groupEditingStatus }}</p>
+                    <p class="mt-2 mb-0 text-danger" role="alert" ng-if="vm.groupEditingError">{{ vm.groupEditingError }}</p>
+                </form>
+            </div>
+        </div>
         <form enctype="multipart/form-data">
             <ul class="customize-categories">
                 <li>

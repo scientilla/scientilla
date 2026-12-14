@@ -20,7 +20,8 @@
         'accomplishmentListSections',
         'ModalService',
         'accomplishmentEventTypes',
-        'CustomizeService'
+        'CustomizeService',
+        'Settings'
     ];
 
     function controller(context,
@@ -29,7 +30,8 @@
                         accomplishmentListSections,
                         ModalService,
                         accomplishmentEventTypes,
-                        CustomizeService) {
+                        CustomizeService,
+                        Settings) {
         const vm = this;
         vm.isValid = AccomplishmentService.isValid;
         vm.getVerifiedNamesHTML = getVerifiedNamesHTML;
@@ -39,6 +41,7 @@
         vm.isFavorite = isFavorite;
         vm.changePrivacy = changePrivacy;
         vm.changeFavorite = changeFavorite;
+        vm.canEditFavorite = canEditFavorite;
         vm.isPrivacyToShow = isPrivacyToShow;
         vm.isFavoriteToShow = isFavoriteToShow;
 
@@ -57,6 +60,10 @@
         /* jshint ignore:start */
         vm.$onInit = async function () {
             researchEntity = await context.getResearchEntity();
+
+            if (vm.showFavorite && researchEntity.type === 'group') {
+                Settings.getSettings().catch(angular.noop);
+            }
 
             const eventType = accomplishmentEventTypes.find(aet => aet.key === vm.accomplishment.eventType);
             vm.eventTypeLabel = eventType ? eventType.label : undefined;
@@ -96,12 +103,19 @@
         }
 
         function changeFavorite() {
+            if (!canEditFavorite())
+                return;
+
             const verify = getVerify();
             if (!verify.public)
                 return ModalService.alert('Favorite error', 'A private accomplishment cannot be set to favorite.');
 
             verify.favorite = !verify.favorite;
             return ResearchEntitiesService.setVerifyFavorite(researchEntity, vm.accomplishment, verify);
+        }
+
+        function canEditFavorite() {
+            return researchEntity && (researchEntity.type !== 'group' || Settings.isGroupFavoriteEditingEnabled());
         }
 
         function isPrivacyToShow() {

@@ -23,7 +23,8 @@
         'context',
         'taOptions',
         'taTools',
-        'groupTypes'
+        'groupTypes',
+        'Settings'
     ];
 
     function groupFormFields(
@@ -33,9 +34,13 @@
         context,
         taOptions,
         taTools,
-        groupTypes
+        groupTypes,
+        Settings
     ) {
         const vm = this;
+
+        vm.canEditProfileText = Settings.isGroupProfileTextEditingEnabled;
+        vm.getPrivacyDropdownText = ProfileService.getPrivacyDropdownText;
 
         vm.remaining = (text, max = 1000) => {
             if (!text) {
@@ -52,6 +57,8 @@
 
         /* jshint ignore:start */
         vm.$onInit = async function () {
+            Settings.getSettings().catch(angular.noop);
+
             taOptions.toolbar = [
                 ['h2', 'h3', 'h4', 'h5', 'h6', 'p', 'quote', 'bold', 'italics', 'underline', 'strikeThrough'],
                 ['ul', 'ol', 'redo', 'undo', 'clear'],
@@ -94,7 +101,7 @@
 
             watchers.push(
               $scope.$watch('vm.profile.shortDescription.value', function(newVal, oldVal) {
-                  if (newVal && newVal.length > 1100) {
+                  if (vm.canEditProfileText() && newVal && newVal.length > 1100) {
                       vm.profile.shortDescription.value = oldVal;
                   }
               })
@@ -102,7 +109,7 @@
 
             watchers.push(
               $scope.$watch('vm.profile.achievements.value', function(newVal, oldVal) {
-                  if (newVal && newVal.length > 700) {
+                  if (vm.canEditProfileText() && newVal && newVal.length > 700) {
                       vm.profile.achievements.value = oldVal;
                   }
               })

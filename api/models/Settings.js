@@ -5,15 +5,21 @@
  * @docs        :: http://sailsjs.org/documentation/concepts/models-and-orm/models
  */
 
-module.exports = {
+const GROUP_EDITING_SETTING = 'group-editing';
 
+module.exports = {
     attributes: {},
-    getSettings: function () {
-        const settings = {
+    GROUP_EDITING_SETTING,
+    async getSettings() {
+        const groupEditingSetting = await GeneralSetting.getSetting(GROUP_EDITING_SETTING);
+        const groupEditing = (groupEditingSetting && groupEditingSetting.data) || {};
+
+        return {
             registerEnabled: sails.config.scientilla.registerEnabled,
-            institute: sails.config.scientilla.institute
+            institute: sails.config.scientilla.institute,
+            groupFavoriteEditingEnabled: groupEditing.groupFavoriteEditingEnabled !== false,
+            groupProfileTextEditingEnabled: groupEditing.groupProfileTextEditingEnabled !== false
         };
-        return Promise.resolve(settings);
     }
 };
 
