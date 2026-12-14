@@ -67,15 +67,17 @@
                    class="fas fa-lock has-action"
                    uib-tooltip-html="'The patent is visible only to scientilla users, click to change it'"></i>
             </li>
-            <li ng-if="vm.showFavorite">
+            <li ng-if="vm.isFavoriteToShow()">
                 <i ng-click="vm.changeFavorite()"
-                   ng-if="vm.isFavorite()"
+                   ng-if="vm.canEditFavorite() && vm.isFavorite()"
                    class="fas fa-star has-action"
                    uib-tooltip-html="'This patent is one of your favorite'"></i>
                 <i ng-click="vm.changeFavorite()"
-                   ng-if="!vm.isFavorite()"
+                   ng-if="vm.canEditFavorite() && !vm.isFavorite()"
                    class="far fa-star has-action"
                    uib-tooltip-html="'Click here to make it favorite'"></i>
+                <i ng-if="!vm.canEditFavorite() && vm.isFavorite()"
+                   class="fas fa-star" role="img" aria-label="Favorite" title="Favorite"></i>
             </li>
         </ul>
     </li>

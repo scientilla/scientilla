@@ -20,10 +20,11 @@
         'documentOrigins',
         'documentListSections',
         'EventsService',
-        'CustomizeService'
+        'CustomizeService',
+        'Settings'
     ];
 
-    function scientillaDocument(ModalService, config, DocumentLabels, context, documentOrigins, documentListSections, EventsService, CustomizeService) {
+    function scientillaDocument(ModalService, config, DocumentLabels, context, documentOrigins, documentListSections, EventsService, CustomizeService, Settings) {
         const vm = this;
         vm.openDetails = openDetails;
         vm.hasMainGroupAffiliation = hasMainGroupAffiliation;
@@ -39,6 +40,7 @@
         vm.isFavoriteToShow = isFavoriteToShow;
         vm.changePrivacy = changePrivacy;
         vm.changeFavorite = changeFavorite;
+        vm.canEditFavorite = canEditFavorite;
 
         const subResearchEntity = context.getSubResearchEntity();
         const documentService = context.getDocumentService();
@@ -79,6 +81,10 @@
         vm.collapsed = true;
 
         vm.$onInit = function () {
+            if (vm.showFavorite && subResearchEntity.getType() === 'group') {
+                Settings.getSettings().catch(angular.noop);
+            }
+
             vm.showPrivateTags = vm.showPrivateTags || false;
             vm.verifiedCount = getVerifiedCount();
             vm.scopusCitationsYearStr = getScopusCitationPerYearString();
@@ -225,12 +231,19 @@
         }
 
         function changeFavorite() {
+            if (!canEditFavorite())
+                return;
+
             const authorship = getAuthorship();
             if (!authorship.public)
                 return ModalService.alert('Favorite error', 'A favorite document should be first set to public.');
 
             authorship.favorite = !authorship.favorite;
             documentService.setAuthorshipFavorite(authorship);
+        }
+
+        function canEditFavorite() {
+            return subResearchEntity.getType() !== 'group' || Settings.isGroupFavoriteEditingEnabled();
         }
 
         function isPublic() {
